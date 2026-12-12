@@ -17,6 +17,7 @@ import type { RoomMember } from '../types/room.types';
 import type { SocketResponse } from '../types/socket.types';
 import type { User } from '../types/user.types';
 import { ensureAuthenticated, getAuthSession } from './authService';
+import { roomService } from './roomService';
 import { sendSocket, sendSocketOneWay } from './websocketService';
 
 interface RoomHistoryResponse {
@@ -49,10 +50,22 @@ class ChatService {
 
     const isRoom = conversation.type === 'group';
     const event = isRoom ? SOCKET_EVENTS.GET_ROOM_CHAT_MES : SOCKET_EVENTS.GET_PEOPLE_CHAT_MES;
-    const responseData = await sendSocket<ChatMessage[] | RoomHistoryResponse>(event, {
-      name: conversation.name,
-      page,
-    });
+    const requestData = { name: conversation.name, page };
+    let responseData: ChatMessage[] | RoomHistoryResponse;
+    try {
+      responseData = await sendSocket<ChatMessage[] | RoomHistoryResponse>(event, requestData);
+    } catch (error: unknown) {
+      const reason = error instanceof Error ? error.message.toLowerCase() : '';
+      const isNotMember = isRoom && (
+        reason.includes('not in this room')
+        || reason.includes('not in room')
+        || reason.includes('not a member')
+      );
+      if (!isNotMember) throw error;
+
+      await roomService.joinRoom(conversation.name);
+      responseData = await sendSocket<ChatMessage[] | RoomHistoryResponse>(event, requestData);
+    }
 
     return {
       messages: this.extractMessages(responseData)
