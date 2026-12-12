@@ -1,6 +1,5 @@
 import { User } from 'lucide-react';
 import viteLogo from '../../assets/vite.svg';
-import { mockCurrentUser } from '../../data/mockData';
 import { getAuthSession } from '../../services/authService';
 
 export interface HeaderProps {
@@ -10,8 +9,8 @@ export interface HeaderProps {
 
 const Header = () => {
   const session = getAuthSession();
-  const displayName = session?.username ?? mockCurrentUser.fullName;
-  const isUserOnline = session !== null || mockCurrentUser.status === 'online';
+  const displayName = session?.username ?? 'Người dùng';
+  const isUserOnline = session !== null;
   const statusText = isUserOnline ? 'Đang hoạt động' : 'Không hoạt động';
   const statusDotClass = isUserOnline ? 'status-dot' : 'status-dot status-dot-offline';
 
