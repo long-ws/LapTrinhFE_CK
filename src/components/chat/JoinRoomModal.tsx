@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import ErrorMessage from '../common/ErrorMessage';
 
 export interface JoinRoomModalProps {
   isOpen: boolean;
@@ -67,7 +68,7 @@ const JoinRoomModal = ({ isOpen, onClose, onJoin }: JoinRoomModalProps) => {
             />
           </div>
 
-          {error !== '' && <p className="form-error">{error}</p>}
+          {error !== '' && <ErrorMessage message={error} />}
         </div>
 
         <div className="modal-footer">

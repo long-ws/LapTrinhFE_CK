@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import ErrorMessage from '../common/ErrorMessage';
 
 export interface CreateRoomModalProps {
   isOpen: boolean;
@@ -85,7 +86,7 @@ const CreateRoomModal = ({ isOpen, onClose, onCreate }: CreateRoomModalProps) =>
             Bạn sẽ là chủ phòng và thành viên đầu tiên. API hiện tại chưa hỗ trợ mời thêm thành viên.
           </p>
 
-          {error !== '' && <p className="form-error">{error}</p>}
+          {error !== '' && <ErrorMessage message={error} />}
         </div>
 
         <div className="modal-footer">

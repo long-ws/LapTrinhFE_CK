@@ -1,4 +1,5 @@
 import type { Conversation, Message } from '../../types';
+import ErrorMessage from '../common/ErrorMessage';
 import ChatHeader from './ChatHeader';
 import MessageList from './MessageList';
 import MessageInput from './MessageInput';
@@ -45,7 +46,7 @@ const ChatArea = ({
           isLoadingOlderMessages={isLoadingOlderMessages}
           onLoadOlderMessages={onLoadOlderMessages}
         />
-        {messageError && <p className="error-message">{messageError}</p>}
+        {messageError && <ErrorMessage message={messageError} />}
         <MessageInput onSendMessage={onSendMessage} />
       </>
     ) : (
