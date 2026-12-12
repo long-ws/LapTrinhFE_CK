@@ -91,7 +91,7 @@ const ChatPage = () => {
   };
 
   return (
-    <div className="chat-page">
+    <div className={`chat-page${selectedConversationId !== null ? ' chat-page-detail' : ''}`}>
       <ConversationPanel
         conversations={filteredConversations}
         activeConversationId={selectedConversationId ?? undefined}
@@ -116,6 +116,7 @@ const ChatPage = () => {
         onLoadOlderMessages={() => { void loadOlderMessages(); }}
         onSendMessage={(content) => { void sendMessage(content); }}
         onOpenDetail={() => setIsDetailOpen(true)}
+        onBack={() => setSelectedConversationId(null)}
       />
 
       <CreateRoomModal

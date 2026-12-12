@@ -255,6 +255,24 @@
   background-color: #e5e5e5;
 }
 
+.chat-back-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  color: black;
+  cursor: pointer;
+}
+
+.chat-back-button:hover {
+  background-color: whitesmoke;
+}
+
 .chat-placeholder {
   flex: 1;
   display: flex;
@@ -668,4 +686,24 @@
   gap: 5px;
   font-size: 13px;
   color: lightslategray;
+}
+
+/* Responsive: trên màn hình nhỏ chỉ hiện danh sách hội thoại HOẶC khung chat */
+@media (max-width: 768px) {
+  .conversation-panel {
+    width: 100%;
+    border-right: none;
+  }
+
+  .chat-page-detail .conversation-panel {
+    display: none;
+  }
+
+  .chat-page:not(.chat-page-detail) .chat-area {
+    display: none;
+  }
+
+  .chat-back-button {
+    display: flex;
+  }
 }

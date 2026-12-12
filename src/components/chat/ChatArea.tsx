@@ -15,6 +15,7 @@ export interface ChatAreaProps {
   onLoadOlderMessages: () => void;
   onSendMessage: (content: string) => void;
   onOpenDetail: () => void;
+  onBack?: () => void;
 }
 
 const ChatArea = ({
@@ -29,11 +30,12 @@ const ChatArea = ({
   onLoadOlderMessages,
   onSendMessage,
   onOpenDetail,
+  onBack,
 }: ChatAreaProps) => (
   <section className="chat-area">
     {conversation !== null ? (
       <>
-        <ChatHeader conversation={conversation} onOpenDetail={onOpenDetail} />
+        <ChatHeader conversation={conversation} onOpenDetail={onOpenDetail} onBack={onBack} />
         <MessageList
           messages={messages}
           currentUserId={currentUserId}
