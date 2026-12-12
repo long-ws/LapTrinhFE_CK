@@ -49,6 +49,7 @@ const ChatPage = () => {
     isLoadingConversations,
     onConversationSelected: setSelectedConversationId,
     onConversationAdded: appendConversationIfMissing,
+    onConversationError: setConversationError,
   });
 
   const {
