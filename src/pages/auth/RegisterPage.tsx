@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import ErrorMessage from '../../components/common/ErrorMessage';
 import { registerUser } from '../../services/authService';
 
 const RegisterPage = () => {
@@ -85,7 +86,7 @@ const RegisterPage = () => {
             autoComplete="new-password"
           />
         </div>
-        {error && <p className="error-message">{error}</p>}
+        <ErrorMessage message={error} />
         <button type="submit" className="auth-button" disabled={isSubmitting}>
           {isSubmitting ? 'Đang đăng ký...' : 'Đăng ký'}
         </button>

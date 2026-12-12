@@ -1,13 +1,14 @@
-import { Settings, Users } from 'lucide-react';
+import { ArrowLeft, Settings, Users } from 'lucide-react';
 import type { Conversation } from '../../types/conversation.types';
 import { useUserOnlineStatus } from '../../hooks/useUserOnlineStatus';
 
 export interface ChatHeaderProps {
   conversation?: Conversation;
   onOpenDetail?: () => void;
+  onBack?: () => void;
 }
 
-const ChatHeader = ({ conversation, onOpenDetail }: ChatHeaderProps) => {
+const ChatHeader = ({ conversation, onOpenDetail, onBack }: ChatHeaderProps) => {
   const isUserOnline = useUserOnlineStatus(conversation?.name);
 
   if (conversation === undefined) {
@@ -32,8 +33,25 @@ const ChatHeader = ({ conversation, onOpenDetail }: ChatHeaderProps) => {
     }
   };
 
+  const handleBack = () => {
+    if (onBack !== undefined) {
+      onBack();
+    }
+  };
+
   return (
     <header className="chat-header">
+      {onBack !== undefined && (
+        <button
+          type="button"
+          className="chat-back-button"
+          onClick={handleBack}
+          title="Quay lại danh sách"
+          aria-label="Quay lại danh sách hội thoại"
+        >
+          <ArrowLeft size={24} />
+        </button>
+      )}
       <span className={avatarClassName}>{avatarText}</span>
       <div className="chat-title">
         <span className="chat-name">{displayName}</span>

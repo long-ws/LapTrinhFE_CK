@@ -4,7 +4,6 @@ import JoinRoomModal from '../../components/chat/JoinRoomModal';
 import ChatDetailPanel from '../../components/chat/ChatDetailPanel';
 import ConversationPanel from '../../components/chat/ConversationPanel';
 import ChatArea from '../../components/chat/ChatArea';
-import { mockUsers, mockCurrentUser } from '../../data/mockData';
 import { getAuthSession } from '../../services/authService';
 import { useOnlineStatusPolling } from '../../hooks/useOnlineStatusPolling';
 import { useConversations } from '../../hooks/chat/useConversations';
@@ -16,13 +15,10 @@ import './chat.css';
 
 const ChatPage = () => {
   const session = getAuthSession();
-  const currentUserId = session?.username ?? mockCurrentUser.id;
+  const currentUserId = session?.username ?? '';
   const senderNames: Record<string, string> = {
-    [currentUserId]: session?.username ?? mockCurrentUser.fullName,
+    [currentUserId]: session?.username ?? '',
   };
-  mockUsers.forEach((user) => {
-    senderNames[user.id] = user.fullName;
-  });
 
   const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
   const [isJoinRoomOpen, setIsJoinRoomOpen] = useState(false);
@@ -53,6 +49,7 @@ const ChatPage = () => {
     isLoadingConversations,
     onConversationSelected: setSelectedConversationId,
     onConversationAdded: appendConversationIfMissing,
+    onConversationError: setConversationError,
   });
 
   const {
@@ -95,7 +92,7 @@ const ChatPage = () => {
   };
 
   return (
-    <div className="chat-page">
+    <div className={`chat-page${selectedConversationId !== null ? ' chat-page-detail' : ''}`}>
       <ConversationPanel
         conversations={filteredConversations}
         activeConversationId={selectedConversationId ?? undefined}
@@ -120,6 +117,7 @@ const ChatPage = () => {
         onLoadOlderMessages={() => { void loadOlderMessages(); }}
         onSendMessage={(content) => { void sendMessage(content); }}
         onOpenDetail={() => setIsDetailOpen(true)}
+        onBack={() => setSelectedConversationId(null)}
       />
 
       <CreateRoomModal

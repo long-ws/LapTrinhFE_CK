@@ -1,4 +1,5 @@
 import type { Conversation, Message } from '../../types';
+import ErrorMessage from '../common/ErrorMessage';
 import ChatHeader from './ChatHeader';
 import MessageList from './MessageList';
 import MessageInput from './MessageInput';
@@ -15,6 +16,7 @@ export interface ChatAreaProps {
   onLoadOlderMessages: () => void;
   onSendMessage: (content: string) => void;
   onOpenDetail: () => void;
+  onBack?: () => void;
 }
 
 const ChatArea = ({
@@ -29,11 +31,12 @@ const ChatArea = ({
   onLoadOlderMessages,
   onSendMessage,
   onOpenDetail,
+  onBack,
 }: ChatAreaProps) => (
   <section className="chat-area">
     {conversation !== null ? (
       <>
-        <ChatHeader conversation={conversation} onOpenDetail={onOpenDetail} />
+        <ChatHeader conversation={conversation} onOpenDetail={onOpenDetail} onBack={onBack} />
         <MessageList
           messages={messages}
           currentUserId={currentUserId}
@@ -43,7 +46,7 @@ const ChatArea = ({
           isLoadingOlderMessages={isLoadingOlderMessages}
           onLoadOlderMessages={onLoadOlderMessages}
         />
-        {messageError && <p className="error-message">{messageError}</p>}
+        {messageError && <ErrorMessage message={messageError} />}
         <MessageInput onSendMessage={onSendMessage} />
       </>
     ) : (

@@ -1,5 +1,6 @@
 import { LogIn, Plus } from 'lucide-react';
 import type { Conversation } from '../../types';
+import ErrorMessage from '../common/ErrorMessage';
 import SearchInput from '../common/SearchInput';
 import ConversationList from './ConversationList';
 
@@ -56,7 +57,7 @@ const ConversationPanel = ({
           <LogIn size={24} />
         </button>
       </div>
-      {errorMessage && <p className="error-message">{errorMessage}</p>}
+      {errorMessage && <ErrorMessage message={errorMessage} />}
       {isLoading ? (
         <div className="conversation-empty">Đang tải hội thoại...</div>
       ) : (

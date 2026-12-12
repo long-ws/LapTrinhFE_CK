@@ -1,4 +1,4 @@
-export type UserStatus = 'online' | 'offline' | 'away' | 'busy';
+export type UserStatus = 'online' | 'offline';
 
 export interface User {
   id: string;
@@ -11,24 +11,4 @@ export interface User {
   lastSeen?: string;
   createdAt?: string;
   updatedAt?: string;
-}
-
-export type UserSummary = Pick<User, 'id' | 'fullName' | 'avatar' | 'status'>;
-
-export interface AuthAccount {
-  id: string;
-  fullName: string;
-  email: string;
-  password: string;
-  avatar?: string;
-  status: UserStatus;
-  createdAt?: string;
-}
-
-export interface UpdateUserProfilePayload {
-  fullName?: string;
-  avatar?: string;
-  phone?: string;
-  bio?: string;
-  status?: UserStatus;
 }

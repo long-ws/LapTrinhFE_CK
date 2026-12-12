@@ -4,12 +4,14 @@ import type { Conversation } from '../../types';
 import { PEOPLE_TYPE } from '../../constants/app.constants';
 import { createPlaceholderUser } from '../../mappers/conversationMapper';
 import { ROUTE_PATHS } from '../../routes/routePaths';
+import { checkUserExists } from '../../services/contactService';
 
 export interface UseRouterConversationSelectionOptions {
   conversations: Conversation[];
   isLoadingConversations: boolean;
   onConversationSelected: (id: string) => void;
   onConversationAdded: (conversation: Conversation) => void;
+  onConversationError: (message: string) => void;
 }
 
 interface RouterConversationState {
@@ -25,6 +27,7 @@ export function useRouterConversationSelection(
     isLoadingConversations,
     onConversationSelected,
     onConversationAdded,
+    onConversationError,
   } = options;
   const location = useLocation();
   const navigate = useNavigate();
@@ -58,22 +61,50 @@ export function useRouterConversationSelection(
         (conversation) => conversation.type === 'direct'
           && conversation.name?.toLowerCase() === contactName.toLowerCase(),
       );
-      if (existingConversation === undefined) {
-        const newConversation: Conversation = {
-          id: `${PEOPLE_TYPE}:${contactName}`,
-          type: 'direct',
-          name: contactName,
-          participants: [createPlaceholderUser(contactName)],
-          unreadCount: 0,
-          updatedAt: new Date().toISOString(),
-        };
-        onConversationAdded(newConversation);
-        onConversationSelected(newConversation.id);
-      } else {
+      if (existingConversation !== undefined) {
         onConversationSelected(existingConversation.id);
+        navigate(ROUTE_PATHS.CHAT, { replace: true, state: null });
+        return;
       }
-      navigate(ROUTE_PATHS.CHAT, { replace: true, state: null });
-      return;
+
+      let isActive = true;
+      const startConversation = async (): Promise<void> => {
+        try {
+          const exists = await checkUserExists(contactName);
+          if (!isActive) return;
+
+          if (!exists) {
+            onConversationError('Không tìm thấy tài khoản này.');
+            return;
+          }
+
+          const newConversation: Conversation = {
+            id: `${PEOPLE_TYPE}:${contactName}`,
+            type: 'direct',
+            name: contactName,
+            participants: [createPlaceholderUser(contactName)],
+            unreadCount: 0,
+            updatedAt: new Date().toISOString(),
+          };
+          onConversationAdded(newConversation);
+          onConversationSelected(newConversation.id);
+        } catch (error: unknown) {
+          if (isActive) {
+            onConversationError(
+              error instanceof Error ? error.message : 'Không kiểm tra được tài khoản.',
+            );
+          }
+        } finally {
+          if (isActive) {
+            navigate(ROUTE_PATHS.CHAT, { replace: true, state: null });
+          }
+        }
+      };
+      void startConversation();
+
+      return () => {
+        isActive = false;
+      };
     }
 
     if (routeConversationId !== undefined && routeConversationId.startsWith('1:')) {
@@ -87,6 +118,7 @@ export function useRouterConversationSelection(
     location.state,
     navigate,
     onConversationAdded,
+    onConversationError,
     onConversationSelected,
     routeConversationId,
   ]);
