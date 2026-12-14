@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import RoomFormModal from '../../modules/room/components/RoomFormModal';
+import RoomMemberPicker from '../../modules/room/components/RoomMemberPicker';
 import ChatDetailPanel from '../../modules/room/components/ChatDetailPanel';
 import ConversationPanel from '../../modules/conversation/components/ConversationPanel';
 import ChatArea from '../../modules/message/components/ChatArea';
@@ -21,6 +22,7 @@ const ChatPage = () => {
   const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
   const [isJoinRoomOpen, setIsJoinRoomOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [roomMembers, setRoomMembers] = useState<string[]>([]);
 
   const {
     conversations,
@@ -37,6 +39,16 @@ const ChatPage = () => {
     appendConversationIfMissing,
     updateConversationParticipants,
   } = useConversations();
+
+  const memberSuggestions = useMemo(() => {
+    const names = conversations
+      .filter(
+        (conversation) =>
+          conversation.type === 'direct' && conversation.name !== undefined,
+      )
+      .map((conversation) => conversation.name as string);
+    return Array.from(new Set(names));
+  }, [conversations]);
 
   useOnlineStatusPolling(conversations);
 
@@ -94,7 +106,10 @@ const ChatPage = () => {
         isLoading={isLoadingConversations}
         onSelectConversation={setSelectedConversationId}
         onNewChat={() => setIsNewChatOpen(true)}
-        onCreateRoom={() => setIsCreateRoomOpen(true)}
+        onCreateRoom={() => {
+          setRoomMembers([]);
+          setIsCreateRoomOpen(true);
+        }}
         onJoinRoom={() => setIsJoinRoomOpen(true)}
       />
 
@@ -138,9 +153,20 @@ const ChatPage = () => {
         submitLabel="Tạo phòng"
         submittingLabel="Đang tạo..."
         errorFallbackMessage="Không thể tạo phòng."
-        hint="Bạn sẽ là chủ phòng và thành viên đầu tiên. API hiện tại chưa hỗ trợ mời thêm thành viên."
-        onClose={() => setIsCreateRoomOpen(false)}
-        onSubmit={createRoom}
+        hint='Bạn là chủ phòng. Thành viên được thêm sẽ nhận tin nhắn mời kèm tên phòng để tự tham gia.'
+        extraContent={
+          <RoomMemberPicker
+            selected={roomMembers}
+            onChange={setRoomMembers}
+            suggestions={memberSuggestions}
+            exclude={[currentUserId]}
+          />
+        }
+        onClose={() => {
+          setIsCreateRoomOpen(false);
+          setRoomMembers([]);
+        }}
+        onSubmit={(roomName) => createRoom(roomName, roomMembers)}
       />
 
       <RoomFormModal

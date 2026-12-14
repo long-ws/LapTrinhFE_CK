@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { notify } from '../../../shared/notifications/notify';
 
@@ -13,6 +14,7 @@ interface RoomFormModalProps {
   emptyMessage?: string;
   errorFallbackMessage: string;
   hint?: string;
+  extraContent?: ReactNode;
   onClose: () => void;
   onSubmit: (value: string) => void | Promise<void>;
 }
@@ -28,6 +30,7 @@ const RoomFormModal = ({
   emptyMessage = 'Vui lòng nhập tên phòng',
   errorFallbackMessage,
   hint,
+  extraContent,
   onClose,
   onSubmit,
 }: RoomFormModalProps) => {
@@ -105,6 +108,8 @@ const RoomFormModal = ({
               }}
             />
           </div>
+
+          {extraContent}
 
           {hint !== undefined && <p className="form-hint">{hint}</p>}
         </div>
