@@ -1,4 +1,4 @@
-import { ROOM_TYPE } from '../../../shared/constants/app.constants';
+import { PEOPLE_TYPE, ROOM_TYPE } from '../../../shared/constants/app.constants';
 import type {
   ChatListEntryRaw,
   Conversation,
@@ -50,6 +50,16 @@ export function mapChatListToConversations(
     .sort((first, second) =>
       DateTimeHelper.compareDescending(first.updatedAt, second.updatedAt),
     );
+}
+
+export function createDirectConversation(username: string): Conversation {
+  return {
+    id: `${PEOPLE_TYPE}:${username}`,
+    type: 'direct',
+    name: username,
+    participants: [createPlaceholderUser(username)],
+    updatedAt: DateTimeHelper.now().toIsoString(),
+  };
 }
 
 export function createConversationFromBroadcast(

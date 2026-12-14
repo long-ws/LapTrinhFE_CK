@@ -1,4 +1,4 @@
-import { LogIn, Plus } from 'lucide-react';
+import { LogIn, MessageSquarePlus, Plus } from 'lucide-react';
 import type { Conversation } from '../types/conversation.types';
 import SearchInput from './SearchInput';
 import ConversationList from './ConversationList';
@@ -10,6 +10,7 @@ interface ConversationPanelProps {
   onSearchChange: (value: string) => void;
   isLoading: boolean;
   onSelectConversation: (id: string) => void;
+  onNewChat: () => void;
   onCreateRoom: () => void;
   onJoinRoom: () => void;
 }
@@ -21,6 +22,7 @@ const ConversationPanel = ({
   onSearchChange,
   isLoading,
   onSelectConversation,
+  onNewChat,
   onCreateRoom,
   onJoinRoom,
 }: ConversationPanelProps) => {
@@ -38,6 +40,14 @@ const ConversationPanel = ({
           value={searchValue}
           onChange={onSearchChange}
         />
+        <button
+          type="button"
+          className="create-room-button"
+          onClick={onNewChat}
+          title="Chat với người dùng"
+        >
+          <MessageSquarePlus size={24} />
+        </button>
         <button
           type="button"
           className="create-room-button"

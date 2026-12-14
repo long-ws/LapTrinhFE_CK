@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { notify } from '../../../shared/notifications/notify';
 
@@ -6,28 +7,34 @@ interface RoomFormModalProps {
   isOpen: boolean;
   title: string;
   inputId: string;
+  label?: string;
   placeholder: string;
   submitLabel: string;
   submittingLabel: string;
+  emptyMessage?: string;
   errorFallbackMessage: string;
   hint?: string;
+  extraContent?: ReactNode;
   onClose: () => void;
-  onSubmit: (roomName: string) => void | Promise<void>;
+  onSubmit: (value: string) => void | Promise<void>;
 }
 
 const RoomFormModal = ({
   isOpen,
   title,
   inputId,
+  label = 'Tên phòng',
   placeholder,
   submitLabel,
   submittingLabel,
+  emptyMessage = 'Vui lòng nhập tên phòng',
   errorFallbackMessage,
   hint,
+  extraContent,
   onClose,
   onSubmit,
 }: RoomFormModalProps) => {
-  const [roomName, setRoomName] = useState('');
+  const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) {
@@ -36,20 +43,20 @@ const RoomFormModal = ({
 
   const resetAndClose = (isSubmitted = false) => {
     if (isSubmitting && !isSubmitted) return;
-    setRoomName('');
+    setValue('');
     onClose();
   };
 
   const handleSubmit = async () => {
-    const trimmedName = roomName.trim();
-    if (trimmedName === '') {
-      notify.error('Vui lòng nhập tên phòng');
+    const trimmedValue = value.trim();
+    if (trimmedValue === '') {
+      notify.error(emptyMessage);
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await onSubmit(trimmedName);
+      await onSubmit(trimmedValue);
       setIsSubmitting(false);
       resetAndClose(true);
     } catch (submitError: unknown) {
@@ -88,19 +95,21 @@ const RoomFormModal = ({
         <div className="modal-body">
           <div className="form-field">
             <label className="form-label" htmlFor={inputId}>
-              Tên phòng
+              {label}
             </label>
             <input
               id={inputId}
               className="form-input"
-              value={roomName}
+              value={value}
               placeholder={placeholder}
               disabled={isSubmitting}
               onChange={(event) => {
-                setRoomName(event.target.value);
+                setValue(event.target.value);
               }}
             />
           </div>
+
+          {extraContent}
 
           {hint !== undefined && <p className="form-hint">{hint}</p>}
         </div>

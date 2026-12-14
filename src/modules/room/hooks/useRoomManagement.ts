@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { Conversation } from '../../conversation/types/conversation.types';
 import { mapChatListToConversations } from '../../conversation/mappers/conversationMapper';
 import { authService } from '../../auth/services/authService';
+import { chatService } from '../../message/services/chatService';
 import { roomService } from '../services/roomService';
 import { notify } from '../../../shared/notifications/notify';
 
@@ -14,7 +15,7 @@ interface UseRoomManagementOptions {
 }
 
 interface UseRoomManagementResult {
-  createRoom: (roomName: string) => Promise<void>;
+  createRoom: (roomName: string, memberNames?: string[]) => Promise<void>;
   joinRoom: (roomName: string) => Promise<void>;
   leaveRoom: (conversationId: string, roomName: string) => Promise<void>;
 }
@@ -37,22 +38,54 @@ export function useRoomManagement(
     return refreshedConversations;
   }, []);
 
+  const sendRoomInvites = useCallback(
+    async (roomName: string, memberNames: string[]) => {
+      if (memberNames.length === 0) {
+        return;
+      }
+
+      const invitation = `Bạn được mời vào phòng chat "${roomName}". Hãy dùng chức năng "Tham gia phòng" và nhập tên phòng để tham gia.`;
+      const failedMembers: string[] = [];
+      for (const memberName of memberNames) {
+        try {
+          await chatService.sendDirectMessage(memberName, invitation);
+        } catch {
+          failedMembers.push(memberName);
+        }
+      }
+
+      if (failedMembers.length > 0) {
+        notify.error(
+          `Không gửi được lời mời tới: ${failedMembers.join(', ')}.`,
+        );
+      } else {
+        notify.success(
+          `Đã gửi lời mời vào phòng tới ${memberNames.length} người.`,
+        );
+      }
+    },
+    [],
+  );
+
   const createRoom = useCallback(
-    async (roomName: string) => {
+    async (roomName: string, memberNames: string[] = []) => {
       const { onConversationSelected } = optionsRef.current;
-      await roomService.createRoom(roomName);
+      const trimmedRoomName = roomName.trim();
+      await roomService.createRoom(trimmedRoomName);
+
+      await sendRoomInvites(trimmedRoomName, memberNames);
 
       const refreshedConversations = await refreshConversations();
       const createdConversation = refreshedConversations.find(
         (conversation) =>
           conversation.type === 'group' &&
-          conversation.name === roomName.trim(),
+          conversation.name === trimmedRoomName,
       );
       if (createdConversation !== undefined) {
         onConversationSelected(createdConversation.id);
       }
     },
-    [refreshConversations],
+    [refreshConversations, sendRoomInvites],
   );
 
   const joinRoom = useCallback(

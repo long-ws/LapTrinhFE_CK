@@ -104,6 +104,15 @@ class ChatService {
     return createPendingMessage(conversation.id, senderUsername, content);
   }
 
+  public async sendDirectMessage(to: string, content: string): Promise<void> {
+    await authService.ensureAuthenticated();
+    await websocketService.sendOneWay(SOCKET_EVENTS.SEND_CHAT, {
+      type: SEND_CHAT_TYPE_PEOPLE,
+      to,
+      mes: content,
+    });
+  }
+
   public resolveIncomingChat(
     response: SocketResponse,
     conversations: Conversation[],
