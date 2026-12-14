@@ -6,6 +6,8 @@ import ChatArea from '../../modules/message/components/ChatArea';
 import { useSession } from '../../modules/auth/hooks/useSession';
 import { useOnlineStatusPolling } from '../../modules/presence/hooks/useOnlineStatusPolling';
 import { useConversations } from '../../modules/conversation/hooks/useConversations';
+import { createDirectConversation } from '../../modules/conversation/mappers/conversationMapper';
+import { conversationService } from '../../modules/conversation/services/conversationService';
 import { useConversationMessages } from '../../modules/message/hooks/useConversationMessages';
 import { useIncomingChat } from '../../modules/message/hooks/useIncomingChat';
 import { useRoomManagement } from '../../modules/room/hooks/useRoomManagement';
@@ -15,6 +17,7 @@ const ChatPage = () => {
   const session = useSession();
   const currentUserId = session?.username ?? '';
 
+  const [isNewChatOpen, setIsNewChatOpen] = useState(false);
   const [isCreateRoomOpen, setIsCreateRoomOpen] = useState(false);
   const [isJoinRoomOpen, setIsJoinRoomOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -68,6 +71,17 @@ const ChatPage = () => {
     onDetailClosed: () => setIsDetailOpen(false),
   });
 
+  const startDirectChat = async (username: string) => {
+    const exists = await conversationService.checkUserExists(username);
+    if (!exists) {
+      throw new Error('Không tìm thấy tài khoản này.');
+    }
+
+    const conversation = createDirectConversation(username);
+    appendConversationIfMissing(conversation);
+    setSelectedConversationId(conversation.id);
+  };
+
   return (
     <div
       className={`chat-page${selectedConversationId !== null ? ' chat-page-detail' : ''}`}
@@ -79,6 +93,7 @@ const ChatPage = () => {
         onSearchChange={setSearchValue}
         isLoading={isLoadingConversations}
         onSelectConversation={setSelectedConversationId}
+        onNewChat={() => setIsNewChatOpen(true)}
         onCreateRoom={() => setIsCreateRoomOpen(true)}
         onJoinRoom={() => setIsJoinRoomOpen(true)}
       />
@@ -98,6 +113,21 @@ const ChatPage = () => {
         }}
         onOpenDetail={() => setIsDetailOpen(true)}
         onBack={() => setSelectedConversationId(null)}
+      />
+
+      <RoomFormModal
+        isOpen={isNewChatOpen}
+        title="Chat với người dùng"
+        inputId="new-chat-username"
+        label="Tên đăng nhập"
+        placeholder="Nhập tên đăng nhập..."
+        submitLabel="Bắt đầu chat"
+        submittingLabel="Đang kiểm tra..."
+        emptyMessage="Vui lòng nhập tên đăng nhập"
+        errorFallbackMessage="Không bắt đầu được cuộc trò chuyện."
+        hint="Hệ thống sẽ kiểm tra tài khoản có tồn tại trước khi mở cuộc trò chuyện."
+        onClose={() => setIsNewChatOpen(false)}
+        onSubmit={startDirectChat}
       />
 
       <RoomFormModal
