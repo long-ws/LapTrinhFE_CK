@@ -39,7 +39,7 @@ const CheckLogin = () => {
 
 const AppRoutes = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <CheckLogin />
       <Routes>
         {/* Auth routes */}
