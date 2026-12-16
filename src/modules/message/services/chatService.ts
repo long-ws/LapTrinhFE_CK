@@ -9,6 +9,7 @@ import {
 } from '../../../shared/constants/socket.constants';
 import {
   createConversationFromBroadcast,
+  createPlaceholderUser,
   isRoomMemberPayload,
   mapRoomMemberPayloadToUser,
 } from '../../conversation/mappers/conversationMapper';
@@ -172,9 +173,17 @@ class ChatService {
       return [];
     }
 
-    return chatHistoryResponse.userList
+    const members = chatHistoryResponse.userList
       .filter(isRoomMemberPayload)
       .map(mapRoomMemberPayloadToUser);
+
+    const ownerName = chatHistoryResponse.own;
+    const hasOwner = members.some((member) => member.fullName === ownerName);
+    if (ownerName !== undefined && ownerName !== '' && !hasOwner) {
+      members.unshift(createPlaceholderUser(ownerName));
+    }
+
+    return members;
   }
 }
 

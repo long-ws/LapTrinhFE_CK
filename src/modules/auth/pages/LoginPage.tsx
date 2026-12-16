@@ -49,7 +49,7 @@ const LoginPage = () => {
             id="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            placeholder="Ví dụ: ten_dang_nhap"
+            placeholder="Tên đăng nhập"
             autoComplete="username"
           />
         </div>
@@ -60,7 +60,7 @@ const LoginPage = () => {
             id="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Nhập mật khẩu"
+            placeholder="Mật khẩu"
             autoComplete="current-password"
           />
         </div>
