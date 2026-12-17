@@ -627,12 +627,35 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.member-item:hover {
+.member-item:not(:disabled):hover,
+.member-item:not(:disabled):focus-visible {
   background-color: var(--surface-muted);
+}
+
+.member-item:disabled {
+  cursor: default;
+}
+
+.member-hint {
+  display: block;
+  margin: -4px 0 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.member-self-label {
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .member-avatar {

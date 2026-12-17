@@ -14,28 +14,39 @@ interface ChatDetailPanelProps {
   isOpen: boolean;
   onClose: () => void;
   onLeaveRoom: (id: string, name: string) => void;
+  onSelectMember: (username: string) => void;
+  currentUsername: string;
   conversation?: Conversation;
 }
 
 interface MemberItemProps {
   user: User;
+  isCurrentUser: boolean;
+  onSelect: (username: string) => void;
 }
 
-const MemberItem = ({ user }: MemberItemProps) => {
+const MemberItem = ({ user, isCurrentUser, onSelect }: MemberItemProps) => {
   const isOnline = useUserOnlineStatus(user.fullName);
   const avatarText = user.fullName.trim().charAt(0).toUpperCase() || '?';
 
   return (
-    <div className="member-item">
+    <button
+      type="button"
+      className="member-item"
+      disabled={isCurrentUser}
+      onClick={() => onSelect(user.fullName)}
+      title={isCurrentUser ? 'Đây là tài khoản của bạn' : `Nhắn tin riêng với ${user.fullName}`}
+    >
       <span className={`member-avatar ${getAvatarTone(user.fullName)}`}>
         {avatarText}
       </span>
       <span className="member-name">{user.fullName}</span>
+      {isCurrentUser && <span className="member-self-label">Bạn</span>}
       <span
         className={isOnline ? 'status-dot' : 'status-dot status-dot-offline'}
         title={isOnline ? 'Đang hoạt động' : 'Không hoạt động'}
       />
-    </div>
+    </button>
   );
 };
 
@@ -43,6 +54,8 @@ const ChatDetailPanel = ({
   isOpen,
   onClose,
   onLeaveRoom,
+  onSelectMember,
+  currentUsername,
   conversation,
 }: ChatDetailPanelProps) => {
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
@@ -74,6 +87,11 @@ const ChatDetailPanel = ({
       onLeaveRoom(conversation.id, roomName);
     }
     setIsLeaveConfirmOpen(false);
+  };
+
+  const handleSelectMember = (username: string) => {
+    onClose();
+    onSelectMember(username);
   };
 
   return (
@@ -118,10 +136,20 @@ const ChatDetailPanel = ({
               <span className="form-label">
                 Thành viên{memberCount > 0 ? ` (${memberCount})` : ''}
               </span>
+              {memberCount > 0 && (
+                <span className="member-hint">
+                  Chọn một thành viên để mở cuộc trò chuyện riêng.
+                </span>
+              )}
               <div className="member-list">
                 {memberCount > 0 ? (
                   conversation.participants.map((user) => (
-                    <MemberItem key={user.id} user={user} />
+                    <MemberItem
+                      key={user.id}
+                      user={user}
+                      isCurrentUser={user.fullName === currentUsername}
+                      onSelect={handleSelectMember}
+                    />
                   ))
                 ) : (
                   <div className="member-empty">Đang tải thành viên...</div>
