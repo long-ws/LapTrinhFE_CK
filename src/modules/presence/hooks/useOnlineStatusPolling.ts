@@ -1,20 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Conversation } from '../../conversation/types/conversation.types';
-import { ONLINE_POLL_INTERVAL_MS } from '../constants/presence.constants';
+import {
+  MIN_ONLINE_CHECK_GAP_MS,
+  ONLINE_POLL_INTERVAL_MS,
+} from '../constants/presence.constants';
 import { onlineStatusService } from '../services/onlineStatusService';
 import { authService } from '../../auth/services/authService';
-import { useSession } from '../../auth/hooks/useSession';
 import { setOnlineStatus } from '../store/presenceActions';
 import { useAppDispatch } from '../../../shared/hooks/useAppDispatch';
 
-function collectContactUsernames(
-  conversations: Conversation[],
-  currentUsername: string | undefined,
-): string[] {
+function collectContactUsernames(conversations: Conversation[]): string[] {
   const usernames = new Set<string>();
-  if (currentUsername !== undefined) {
-    usernames.add(currentUsername);
-  }
   for (const conversation of conversations) {
     if (conversation.type === 'direct') {
       if (conversation.name !== undefined) {
@@ -31,13 +27,12 @@ function collectContactUsernames(
 
 export function useOnlineStatusPolling(conversations: Conversation[]): void {
   const dispatch = useAppDispatch();
-  const currentUsername = useSession()?.username;
 
   const contactUsernames = useMemo(
     function selectContactUsernames() {
-      return collectContactUsernames(conversations, currentUsername);
+      return collectContactUsernames(conversations);
     },
-    [conversations, currentUsername],
+    [conversations],
   );
 
   const contactUsernamesKey = useMemo(
@@ -62,13 +57,27 @@ export function useOnlineStatusPolling(conversations: Conversation[]): void {
       }
 
       let isActive = true;
-      let isRefreshing = false;
+      let isChecking = false;
 
-      async function refreshOnlineStatuses(): Promise<void> {
-        if (isRefreshing) {
+      const stepIntervalMs = Math.max(
+        ONLINE_POLL_INTERVAL_MS / contactUsernamesRef.current.length,
+        MIN_ONLINE_CHECK_GAP_MS,
+      );
+
+      let nextIndex = 0;
+
+      async function checkNextContact(): Promise<void> {
+        if (isChecking) {
           return;
         }
-        isRefreshing = true;
+        const usernames = contactUsernamesRef.current;
+        if (usernames.length === 0) {
+          return;
+        }
+        isChecking = true;
+
+        const username = usernames[nextIndex % usernames.length];
+        nextIndex = (nextIndex + 1) % usernames.length;
 
         try {
           try {
@@ -77,26 +86,22 @@ export function useOnlineStatusPolling(conversations: Conversation[]): void {
             return;
           }
 
-          for (const username of contactUsernamesRef.current) {
-            try {
-              const isOnline = await onlineStatusService.checkOnline(username);
-              if (!isActive) {
-                return;
-              }
-              dispatch(setOnlineStatus(username, isOnline));
-            } catch {
-              // Bỏ qua lỗi trạng thái của từng người dùng để tiếp tục kiểm tra người kế tiếp.
-            }
+          const isOnline = await onlineStatusService.checkOnline(username);
+          if (!isActive) {
+            return;
           }
+          dispatch(setOnlineStatus(username, isOnline));
+        } catch {
+          // Bỏ qua lỗi trạng thái của từng người dùng để bước kế tiếp vẫn chạy.
         } finally {
-          isRefreshing = false;
+          isChecking = false;
         }
       }
 
-      void refreshOnlineStatuses();
+      void checkNextContact();
       const intervalId = window.setInterval(() => {
-        void refreshOnlineStatuses();
-      }, ONLINE_POLL_INTERVAL_MS);
+        void checkNextContact();
+      }, stepIntervalMs);
 
       function stopPolling(): void {
         isActive = false;
