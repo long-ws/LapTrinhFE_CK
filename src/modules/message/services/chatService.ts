@@ -19,6 +19,7 @@ import {
   isChatMessagePayload,
   mapPayloadToMessage,
 } from '../mappers/messageMapper';
+import { encodeMessageForServer } from '../utils/messageCodec';
 import type { Conversation } from '../../conversation/types/conversation.types';
 import type { ChatMessage, Message } from '../types/message.types';
 import type { RoomInfo } from '../../room/types/room.types';
@@ -98,7 +99,7 @@ class ChatService {
     await websocketService.sendOneWay(SOCKET_EVENTS.SEND_CHAT, {
       type: chatType,
       to: conversation.name,
-      mes: content,
+      mes: encodeMessageForServer(content),
     });
 
     const senderUsername = authService.getSession()?.username ?? '';
@@ -110,7 +111,7 @@ class ChatService {
     await websocketService.sendOneWay(SOCKET_EVENTS.SEND_CHAT, {
       type: SEND_CHAT_TYPE_PEOPLE,
       to,
-      mes: content,
+      mes: encodeMessageForServer(content),
     });
   }
 
