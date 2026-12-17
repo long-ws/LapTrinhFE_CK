@@ -4,6 +4,8 @@ import ConversationItem from './ConversationItem';
 interface ConversationListProps {
   conversations: Conversation[];
   onSelectConversation: (id: string) => void;
+  onHideConversation: (id: string) => void;
+  onDeleteConversation: (id: string) => void;
   activeId?: string;
   emptyMessage?: string;
 }
@@ -11,6 +13,8 @@ interface ConversationListProps {
 const ConversationList = ({
   conversations,
   onSelectConversation,
+  onHideConversation,
+  onDeleteConversation,
   activeId,
   emptyMessage,
 }: ConversationListProps) => {
@@ -30,6 +34,8 @@ const ConversationList = ({
           conversation={conversation}
           isActive={conversation.id === activeId}
           onSelect={onSelectConversation}
+          onHide={onHideConversation}
+          onDelete={onDeleteConversation}
         />
       ))}
     </div>
