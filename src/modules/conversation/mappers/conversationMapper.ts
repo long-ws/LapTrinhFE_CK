@@ -17,7 +17,7 @@ export function isRoomMemberPayload(value: unknown): value is RoomMember {
   return typeof member.id === 'number' && typeof member.name === 'string';
 }
 
-function createPlaceholderUser(username: string): User {
+export function createPlaceholderUser(username: string): User {
   return {
     id: username,
     fullName: username,

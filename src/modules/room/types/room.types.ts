@@ -7,6 +7,7 @@ export interface RoomMember {
 
 export interface RoomInfo {
   name: string;
+  own?: string;
   userList: RoomMember[];
   chatData: ChatMessage[];
 }

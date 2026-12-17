@@ -5,6 +5,12 @@ import type { User } from '../../../shared/types/user.types';
 import { mapChatListToConversations } from '../mappers/conversationMapper';
 import { authService } from '../../auth/services/authService';
 import { notify } from '../../../shared/notifications/notify';
+import {
+  loadHiddenConversationIds,
+  loadRemovedConversationIds,
+  saveHiddenConversationIds,
+  saveRemovedConversationIds,
+} from '../utils/conversationVisibility';
 
 let pendingUserListRequest: Promise<ChatListEntryRaw[]> | null = null;
 
@@ -24,6 +30,7 @@ interface UseConversationsResult {
   selectedConversation: Conversation | null;
   setSelectedConversationId: (id: string | null) => void;
   filteredConversations: Conversation[];
+  hiddenConversations: Conversation[];
   searchValue: string;
   setSearchValue: (value: string) => void;
   isLoadingConversations: boolean;
@@ -31,6 +38,9 @@ interface UseConversationsResult {
   removeConversation: (id: string) => void;
   appendConversationIfMissing: (conversation: Conversation) => void;
   updateConversationParticipants: (id: string, members: User[]) => void;
+  hideConversation: (id: string) => void;
+  unhideConversation: (id: string) => void;
+  deleteConversation: (id: string) => void;
 }
 
 export function useConversations(): UseConversationsResult {
@@ -40,6 +50,20 @@ export function useConversations(): UseConversationsResult {
   >(null);
   const [isLoadingConversations, setIsLoadingConversations] = useState(true);
   const [searchValue, setSearchValue] = useState('');
+  const [hiddenIds, setHiddenIds] = useState<string[]>(() =>
+    loadHiddenConversationIds(),
+  );
+  const [removedIds, setRemovedIds] = useState<string[]>(() =>
+    loadRemovedConversationIds(),
+  );
+
+  useEffect(() => {
+    saveHiddenConversationIds(hiddenIds);
+  }, [hiddenIds]);
+
+  useEffect(() => {
+    saveRemovedConversationIds(removedIds);
+  }, [removedIds]);
 
   const conversationsRef = useRef(conversations);
   useEffect(() => {
@@ -97,6 +121,12 @@ export function useConversations(): UseConversationsResult {
 
   const appendConversationIfMissing = useCallback(
     (conversation: Conversation) => {
+      setHiddenIds((current) =>
+        current.filter((value) => value !== conversation.id),
+      );
+      setRemovedIds((current) =>
+        current.filter((value) => value !== conversation.id),
+      );
       setConversations((current) =>
         current.some((existing) => existing.id === conversation.id)
           ? current
@@ -119,6 +149,44 @@ export function useConversations(): UseConversationsResult {
     [],
   );
 
+  const hideConversation = useCallback((id: string) => {
+    setHiddenIds((current) => (current.includes(id) ? current : [...current, id]));
+    setSelectedConversationIdState((current) => (current === id ? null : current));
+  }, []);
+
+  const unhideConversation = useCallback((id: string) => {
+    setHiddenIds((current) => current.filter((value) => value !== id));
+  }, []);
+
+  const deleteConversation = useCallback((id: string) => {
+    setRemovedIds((current) => (current.includes(id) ? current : [...current, id]));
+    setHiddenIds((current) => current.filter((value) => value !== id));
+    setSelectedConversationIdState((current) => (current === id ? null : current));
+  }, []);
+
+  const hiddenIdSet = useMemo(() => new Set(hiddenIds), [hiddenIds]);
+  const removedIdSet = useMemo(() => new Set(removedIds), [removedIds]);
+
+  const visibleConversations = useMemo(
+    () =>
+      conversations.filter(
+        (conversation) =>
+          !hiddenIdSet.has(conversation.id) &&
+          !removedIdSet.has(conversation.id),
+      ),
+    [conversations, hiddenIdSet, removedIdSet],
+  );
+
+  const hiddenConversations = useMemo(
+    () =>
+      conversations.filter(
+        (conversation) =>
+          hiddenIdSet.has(conversation.id) &&
+          !removedIdSet.has(conversation.id),
+      ),
+    [conversations, hiddenIdSet, removedIdSet],
+  );
+
   const selectedConversation =
     conversations.find(
       (conversation) => conversation.id === selectedConversationId,
@@ -127,12 +195,12 @@ export function useConversations(): UseConversationsResult {
   const filteredConversations = useMemo(() => {
     const keyword = searchValue.trim().toLowerCase();
     if (keyword === '') {
-      return conversations;
+      return visibleConversations;
     }
-    return conversations.filter((conversation) =>
+    return visibleConversations.filter((conversation) =>
       (conversation.name ?? '').toLowerCase().includes(keyword),
     );
-  }, [conversations, searchValue]);
+  }, [visibleConversations, searchValue]);
 
   return {
     conversations,
@@ -141,6 +209,7 @@ export function useConversations(): UseConversationsResult {
     selectedConversation,
     setSelectedConversationId,
     filteredConversations,
+    hiddenConversations,
     searchValue,
     setSearchValue,
     isLoadingConversations,
@@ -148,5 +217,8 @@ export function useConversations(): UseConversationsResult {
     removeConversation,
     appendConversationIfMissing,
     updateConversationParticipants,
+    hideConversation,
+    unhideConversation,
+    deleteConversation,
   };
 }

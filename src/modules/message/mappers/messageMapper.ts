@@ -4,6 +4,7 @@ import {
 } from '../../../shared/constants/app.constants';
 import type { ChatMessage, Message } from '../types/message.types';
 import { DateTimeHelper } from '../../../shared/utils/datetime';
+import { decodeMessageFromServer } from '../utils/messageCodec';
 
 export type ChatMessagePayload = Omit<ChatMessage, 'id' | 'createAt'> & {
   id?: number | string;
@@ -52,7 +53,7 @@ export function mapPayloadToMessage(
     id: String(payload.id ?? `${payload.name}-${createdAt}-${payload.mes}`),
     conversationId,
     senderId: payload.name,
-    content: payload.mes,
+    content: decodeMessageFromServer(payload.mes),
     createdAt,
   };
 }

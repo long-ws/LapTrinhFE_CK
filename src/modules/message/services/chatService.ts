@@ -9,6 +9,7 @@ import {
 } from '../../../shared/constants/socket.constants';
 import {
   createConversationFromBroadcast,
+  createPlaceholderUser,
   isRoomMemberPayload,
   mapRoomMemberPayloadToUser,
 } from '../../conversation/mappers/conversationMapper';
@@ -18,6 +19,7 @@ import {
   isChatMessagePayload,
   mapPayloadToMessage,
 } from '../mappers/messageMapper';
+import { encodeMessageForServer } from '../utils/messageCodec';
 import type { Conversation } from '../../conversation/types/conversation.types';
 import type { ChatMessage, Message } from '../types/message.types';
 import type { RoomInfo } from '../../room/types/room.types';
@@ -97,7 +99,7 @@ class ChatService {
     await websocketService.sendOneWay(SOCKET_EVENTS.SEND_CHAT, {
       type: chatType,
       to: conversation.name,
-      mes: content,
+      mes: encodeMessageForServer(content),
     });
 
     const senderUsername = authService.getSession()?.username ?? '';
@@ -109,7 +111,7 @@ class ChatService {
     await websocketService.sendOneWay(SOCKET_EVENTS.SEND_CHAT, {
       type: SEND_CHAT_TYPE_PEOPLE,
       to,
-      mes: content,
+      mes: encodeMessageForServer(content),
     });
   }
 
@@ -172,9 +174,17 @@ class ChatService {
       return [];
     }
 
-    return chatHistoryResponse.userList
+    const members = chatHistoryResponse.userList
       .filter(isRoomMemberPayload)
       .map(mapRoomMemberPayloadToUser);
+
+    const ownerName = chatHistoryResponse.own;
+    const hasOwner = members.some((member) => member.fullName === ownerName);
+    if (ownerName !== undefined && ownerName !== '' && !hasOwner) {
+      members.unshift(createPlaceholderUser(ownerName));
+    }
+
+    return members;
   }
 }
 
