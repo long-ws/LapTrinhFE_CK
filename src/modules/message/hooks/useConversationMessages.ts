@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { Conversation } from '../../conversation/types/conversation.types';
-import type { Message } from '../types/message.types';
+import type { Message, MessageReply } from '../types/message.types';
 import type { User } from '../../../shared/types/user.types';
 import { PAGINATION } from '../../../shared/constants/app.constants';
 import { chatService } from '../services/chatService';
@@ -21,7 +21,7 @@ interface UseConversationMessagesResult {
   isLoadingMessages: boolean;
   isLoadingOlderMessages: boolean;
   hasOlderMessages: boolean;
-  sendMessage: (content: string) => Promise<void>;
+  sendMessage: (content: string, replyTo?: MessageReply) => Promise<void>;
   loadOlderMessages: () => Promise<void>;
   appendIncomingMessage: (message: Message) => void;
   deleteMessageForMe: (message: Message) => void;
@@ -158,7 +158,7 @@ export function useConversationMessages(
   ]);
 
   const sendMessage = useCallback(
-    async (content: string) => {
+    async (content: string, replyTo?: MessageReply) => {
       const conversation = findSelectedConversation();
       if (conversation === null) {
         return;
@@ -167,6 +167,7 @@ export function useConversationMessages(
         const sentMessage = await chatService.sendMessage(
           conversation,
           content,
+          replyTo,
         );
         setMessages((current) =>
           current.some((message) => message.id === sentMessage.id)

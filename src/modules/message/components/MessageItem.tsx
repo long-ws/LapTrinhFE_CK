@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Reply, Trash2 } from 'lucide-react';
 import type { Message } from '../types/message.types';
 import { DateTimeHelper } from '../../../shared/utils/datetime';
 import { getAvatarTone } from '../../../shared/utils/avatar';
@@ -8,16 +8,22 @@ interface MessageItemProps {
   message: Message;
   isOwnMessage: boolean;
   onDeleteForMe: (message: Message) => void;
+  onReply: (message: Message) => void;
 }
 
-const MessageItem = ({ message, isOwnMessage, onDeleteForMe }: MessageItemProps) => {
+const MessageItem = ({
+  message,
+  isOwnMessage,
+  onDeleteForMe,
+  onReply,
+}: MessageItemProps) => {
   const rowClassName = isOwnMessage
     ? 'message-row message-row-own'
     : 'message-row';
   const avatarText = message.senderId.trim().charAt(0).toUpperCase() || '?';
 
   return (
-    <div className={rowClassName}>
+    <div className={rowClassName} id={`chat-message-${encodeURIComponent(message.id)}`}>
       <div className="message-body">
         {!isOwnMessage && (
           <span className="message-sender">{message.senderId}</span>
@@ -29,6 +35,12 @@ const MessageItem = ({ message, isOwnMessage, onDeleteForMe }: MessageItemProps)
             </span>
           )}
           <div className="message-bubble">
+            {message.replyTo !== undefined && (
+              <div className="message-reply-quote">
+                <strong>↪ @{message.replyTo.senderId}</strong>
+                <span>{message.replyTo.content}</span>
+              </div>
+            )}
             {isImageMessageContent(message.content) ? (
               <img
                 className="message-image"
@@ -39,6 +51,15 @@ const MessageItem = ({ message, isOwnMessage, onDeleteForMe }: MessageItemProps)
               <span className="message-content">{message.content}</span>
             )}
           </div>
+          <button
+            type="button"
+            className="message-reply-button"
+            title="Trả lời tin nhắn"
+            aria-label="Trả lời tin nhắn"
+            onClick={() => onReply(message)}
+          >
+            <Reply size={15} />
+          </button>
           <button
             type="button"
             className="message-delete-button"
