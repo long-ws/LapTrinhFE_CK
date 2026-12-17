@@ -1,6 +1,5 @@
 import viteLogo from '../../assets/vite.svg';
 import { useSession } from '../../modules/auth/hooks/useSession';
-import { useUserOnlineStatus } from '../../modules/presence/hooks/useUserOnlineStatus';
 import { useConnectionStatus } from '../hooks/useConnectionStatus';
 import { CONNECTION_STATUS } from '../constants/socket.constants';
 import type { ConnectionStatus } from '../constants/socket.constants';
@@ -30,9 +29,8 @@ const Header = () => {
   const session = useSession();
   const displayName = session?.username ?? 'Người dùng';
   const connectionStatus = useConnectionStatus();
-  const isContactOnline = useUserOnlineStatus(session?.username);
   const isOnline =
-    connectionStatus === CONNECTION_STATUS.CONNECTED && isContactOnline;
+    session !== null && connectionStatus === CONNECTION_STATUS.CONNECTED;
   const statusText = getStatusText(connectionStatus, isOnline);
   const statusDotClass = getStatusDotClass(connectionStatus, isOnline);
   const avatarText = displayName.trim().charAt(0).toUpperCase() || '?';
