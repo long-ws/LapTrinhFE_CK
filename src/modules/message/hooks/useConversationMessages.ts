@@ -24,7 +24,28 @@ interface UseConversationMessagesResult {
   sendMessage: (content: string) => Promise<void>;
   loadOlderMessages: () => Promise<void>;
   appendIncomingMessage: (message: Message) => void;
+  deleteMessageForMe: (message: Message) => void;
   clearMessagesForConversation: (conversationId: string) => void;
+}
+
+function getHiddenMessagesStorageKey(username: string): string {
+  return `chat-hidden-messages:${username}`;
+}
+
+function loadHiddenMessageKeys(username: string): string[] {
+  try {
+    const stored = localStorage.getItem(getHiddenMessagesStorageKey(username));
+    const parsed: unknown = stored === null ? [] : JSON.parse(stored);
+    return Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')
+      ? parsed
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function getHiddenMessageKey(message: Message): string {
+  return JSON.stringify([message.conversationId, message.id]);
 }
 
 export function useConversationMessages(
@@ -43,6 +64,20 @@ export function useConversationMessages(
   const [isLoadingOlderMessages, setIsLoadingOlderMessages] = useState(false);
   const [hasOlderMessages, setHasOlderMessages] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [hiddenMessageKeys, setHiddenMessageKeys] = useState<string[]>(() =>
+    loadHiddenMessageKeys(currentUserId),
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        getHiddenMessagesStorageKey(currentUserId),
+        JSON.stringify(hiddenMessageKeys),
+      );
+    } catch {
+      notify.error('Không thể lưu danh sách tin nhắn đã xóa trên thiết bị này.');
+    }
+  }, [currentUserId, hiddenMessageKeys]);
 
   const selectedConversationIdRef = useRef(selectedConversationId);
   useEffect(() => {
@@ -206,14 +241,30 @@ export function useConversationMessages(
     );
   }, []);
 
+  const deleteMessageForMe = useCallback((message: Message) => {
+    const hiddenKey = getHiddenMessageKey(message);
+    setHiddenMessageKeys((current) =>
+      current.includes(hiddenKey) ? current : [...current, hiddenKey],
+    );
+  }, []);
+
+  const hiddenMessageKeySet = useMemo(
+    () => new Set(hiddenMessageKeys),
+    [hiddenMessageKeys],
+  );
+
   const conversationMessages = useMemo(
     () =>
       messages
-        .filter((message) => message.conversationId === selectedConversationId)
+        .filter(
+          (message) =>
+            message.conversationId === selectedConversationId &&
+            !hiddenMessageKeySet.has(getHiddenMessageKey(message)),
+        )
         .sort((first, second) =>
           DateTimeHelper.compareAscending(first.createdAt, second.createdAt),
         ),
-    [messages, selectedConversationId],
+    [messages, selectedConversationId, hiddenMessageKeySet],
   );
 
   return {
@@ -224,6 +275,7 @@ export function useConversationMessages(
     sendMessage,
     loadOlderMessages,
     appendIncomingMessage,
+    deleteMessageForMe,
     clearMessagesForConversation,
   };
 }

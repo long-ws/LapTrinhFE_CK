@@ -12,6 +12,7 @@ interface ChatAreaProps {
   hasOlderMessages: boolean;
   isLoadingOlderMessages: boolean;
   onLoadOlderMessages: () => void;
+  onDeleteMessageForMe: (message: Message) => void;
   onSendMessage: (content: string) => void;
   onOpenDetail: () => void;
   onBack?: () => void;
@@ -25,6 +26,7 @@ const ChatArea = ({
   hasOlderMessages,
   isLoadingOlderMessages,
   onLoadOlderMessages,
+  onDeleteMessageForMe,
   onSendMessage,
   onOpenDetail,
   onBack,
@@ -44,6 +46,7 @@ const ChatArea = ({
           hasOlderMessages={hasOlderMessages}
           isLoadingOlderMessages={isLoadingOlderMessages}
           onLoadOlderMessages={onLoadOlderMessages}
+          onDeleteMessageForMe={onDeleteMessageForMe}
         />
         <MessageInput key={conversation.id} onSendMessage={onSendMessage} />
       </>

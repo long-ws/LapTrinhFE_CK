@@ -354,6 +354,44 @@
   color: #ffffff;
 }
 
+.message-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.message-row:hover .message-delete-button,
+.message-row:focus-within .message-delete-button {
+  opacity: 1;
+}
+
+.message-delete-button:hover {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+.message-delete-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .message-delete-button {
+    opacity: 1;
+  }
+}
+
 .message-content {
   font-size: 15px;
   white-space: pre-wrap;

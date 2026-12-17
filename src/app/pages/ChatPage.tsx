@@ -63,6 +63,7 @@ const ChatPage = () => {
     isLoadingOlderMessages,
     hasOlderMessages,
     sendMessage,
+    deleteMessageForMe,
     loadOlderMessages,
     appendIncomingMessage,
     clearMessagesForConversation,
@@ -147,6 +148,7 @@ const ChatPage = () => {
         onLoadOlderMessages={() => {
           void loadOlderMessages();
         }}
+        onDeleteMessageForMe={deleteMessageForMe}
         onSendMessage={(content) => {
           void sendMessage(content);
         }}

@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react';
 import type { Message } from '../types/message.types';
 import { DateTimeHelper } from '../../../shared/utils/datetime';
 import { getAvatarTone } from '../../../shared/utils/avatar';
@@ -6,9 +7,10 @@ import { isImageMessageContent } from '../utils/imageAttachment';
 interface MessageItemProps {
   message: Message;
   isOwnMessage: boolean;
+  onDeleteForMe: (message: Message) => void;
 }
 
-const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => {
+const MessageItem = ({ message, isOwnMessage, onDeleteForMe }: MessageItemProps) => {
   const rowClassName = isOwnMessage
     ? 'message-row message-row-own'
     : 'message-row';
@@ -37,6 +39,20 @@ const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => {
               <span className="message-content">{message.content}</span>
             )}
           </div>
+          <button
+            type="button"
+            className="message-delete-button"
+            title="Xóa tin nhắn ở phía tôi"
+            aria-label="Xóa tin nhắn ở phía tôi"
+            onClick={() => {
+              const confirmed = window.confirm(
+                'Xóa tin nhắn này khỏi lịch sử trên tài khoản của bạn? Người khác vẫn có thể nhìn thấy tin nhắn.',
+              );
+              if (confirmed) onDeleteForMe(message);
+            }}
+          >
+            <Trash2 size={15} />
+          </button>
         </div>
         <span className="message-time">
           {DateTimeHelper.from(message.createdAt).formatMessage()}

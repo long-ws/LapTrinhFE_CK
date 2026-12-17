@@ -9,6 +9,7 @@ interface MessageListProps {
   hasOlderMessages: boolean;
   isLoadingOlderMessages: boolean;
   onLoadOlderMessages: () => void;
+  onDeleteMessageForMe: (message: Message) => void;
 }
 
 const AUTO_SCROLL_THRESHOLD_PX = 100;
@@ -20,6 +21,7 @@ const MessageList = ({
   hasOlderMessages,
   isLoadingOlderMessages,
   onLoadOlderMessages,
+  onDeleteMessageForMe,
 }: MessageListProps) => {
   const listRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -91,6 +93,7 @@ const MessageList = ({
           key={message.id}
           message={message}
           isOwnMessage={message.senderId === currentUserId}
+          onDeleteForMe={onDeleteMessageForMe}
         />
       ))}
       <div ref={bottomRef} />
