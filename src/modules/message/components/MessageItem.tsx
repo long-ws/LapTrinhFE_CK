@@ -1,6 +1,7 @@
 import type { Message } from '../types/message.types';
 import { DateTimeHelper } from '../../../shared/utils/datetime';
 import { getAvatarTone } from '../../../shared/utils/avatar';
+import { isImageDataUrl } from '../utils/imageAttachment';
 
 interface MessageItemProps {
   message: Message;
@@ -26,7 +27,15 @@ const MessageItem = ({ message, isOwnMessage }: MessageItemProps) => {
             </span>
           )}
           <div className="message-bubble">
-            <span className="message-content">{message.content}</span>
+            {isImageDataUrl(message.content) ? (
+              <img
+                className="message-image"
+                src={message.content}
+                alt="Ảnh đính kèm"
+              />
+            ) : (
+              <span className="message-content">{message.content}</span>
+            )}
           </div>
         </div>
         <span className="message-time">

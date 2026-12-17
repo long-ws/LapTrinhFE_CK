@@ -31,6 +31,7 @@ const ChatPage = () => {
     selectedConversation,
     setSelectedConversationId,
     filteredConversations,
+    hiddenConversations,
     searchValue,
     setSearchValue,
     isLoadingConversations,
@@ -38,6 +39,9 @@ const ChatPage = () => {
     removeConversation,
     appendConversationIfMissing,
     updateConversationParticipants,
+    hideConversation,
+    unhideConversation,
+    deleteConversation,
   } = useConversations();
 
   const memberSuggestions = useMemo(() => {
@@ -100,6 +104,7 @@ const ChatPage = () => {
     >
       <ConversationPanel
         conversations={filteredConversations}
+        hiddenConversations={hiddenConversations}
         activeConversationId={selectedConversationId ?? undefined}
         searchValue={searchValue}
         onSearchChange={setSearchValue}
@@ -111,6 +116,12 @@ const ChatPage = () => {
           setIsCreateRoomOpen(true);
         }}
         onJoinRoom={() => setIsJoinRoomOpen(true)}
+        onHideConversation={hideConversation}
+        onUnhideConversation={unhideConversation}
+        onDeleteConversation={(id) => {
+          clearMessagesForConversation(id);
+          deleteConversation(id);
+        }}
       />
 
       <ChatArea

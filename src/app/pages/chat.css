@@ -129,6 +129,7 @@
 .conversation-info {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 
@@ -368,11 +369,116 @@
   margin-left: 40px;
 }
 
+.message-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 16px 16px;
+}
+
 .message-input {
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: 10px 16px 16px;
+}
+
+.message-attach-input {
+  display: none;
+}
+
+.message-attach-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.message-attach-button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.message-attach-button:disabled {
+  background-color: var(--disabled);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.message-attachment-preview {
+  position: relative;
+  align-self: flex-start;
+  max-width: 160px;
+}
+
+.message-attachment-image {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.message-attachment-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--text-primary);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.message-image {
+  display: block;
+  max-width: 260px;
+  max-height: 260px;
+  border-radius: var(--radius-md);
+}
+
+.emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 320px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.emoji-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.emoji-picker-item:hover {
+  background-color: var(--accent-soft);
 }
 
 .message-input-field {
@@ -778,4 +884,154 @@
   .chat-back-button {
     display: flex;
   }
+}
+
+/* Bánh răng tùy chọn đoạn chat (ẩn/xóa) */
+.conversation-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.conversation-action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.conversation-item:hover .conversation-action-button,
+.conversation-item.active .conversation-action-button,
+.conversation-actions-open .conversation-action-button,
+.conversation-action-button:focus-visible {
+  opacity: 1;
+}
+
+.conversation-action-button:hover {
+  background-color: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.conversation-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 172px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.conversation-menu-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.conversation-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.conversation-menu-item:hover {
+  background-color: var(--surface-hover);
+}
+
+.conversation-menu-item-danger {
+  color: var(--danger);
+}
+
+.conversation-menu-item-danger:hover {
+  background-color: var(--danger-soft);
+}
+
+/* Khu vực đoạn chat đã ẩn */
+.hidden-conversations {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.hidden-conversations-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hidden-conversations-toggle:hover {
+  background-color: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.hidden-conversations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.hidden-conversation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-muted);
+}
+
+.hidden-conversation-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.hidden-conversation-restore {
+  flex-shrink: 0;
+  padding: 2px 4px;
+  border: none;
+  background-color: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hidden-conversation-restore:hover {
+  text-decoration: underline;
 }
