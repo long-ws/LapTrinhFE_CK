@@ -12,6 +12,7 @@ import { conversationService } from '../../modules/conversation/services/convers
 import { useConversationMessages } from '../../modules/message/hooks/useConversationMessages';
 import { useIncomingChat } from '../../modules/message/hooks/useIncomingChat';
 import { useRoomManagement } from '../../modules/room/hooks/useRoomManagement';
+import { notify } from '../../shared/notifications/notify';
 import './chat.css';
 
 const ChatPage = () => {
@@ -96,6 +97,18 @@ const ChatPage = () => {
     const conversation = createDirectConversation(username);
     appendConversationIfMissing(conversation);
     setSelectedConversationId(conversation.id);
+  };
+
+  const openMemberDirectChat = async (username: string) => {
+    try {
+      await startDirectChat(username);
+    } catch (error: unknown) {
+      notify.error(
+        error instanceof Error
+          ? error.message
+          : 'Không thể mở cuộc trò chuyện riêng với thành viên này.',
+      );
+    }
   };
 
   return (
@@ -199,6 +212,10 @@ const ChatPage = () => {
         }
         isOpen={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
+        currentUsername={currentUserId}
+        onSelectMember={(username) => {
+          void openMemberDirectChat(username);
+        }}
         onLeaveRoom={(id, name) => {
           void leaveRoom(id, name);
         }}
