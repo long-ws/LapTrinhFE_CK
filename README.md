@@ -121,11 +121,17 @@ Tạo file `.env` ở thư mục gốc dự án:
 
 ```
 VITE_WS_URL=wss://chat.longapp.io.vn/chat/chat
+VITE_CLOUDINARY_CLOUD_NAME=your-cloud-name
+VITE_CLOUDINARY_UPLOAD_PRESET=your-unsigned-preset
 ```
 
 | Biến | Mô tả |
 | --- | --- |
 | `VITE_WS_URL` | Địa chỉ máy chủ WebSocket của ứng dụng chat |
+| `VITE_CLOUDINARY_CLOUD_NAME` | Cloud name của tài khoản Cloudinary, dùng để tải ảnh đính kèm |
+| `VITE_CLOUDINARY_UPLOAD_PRESET` | Upload preset ở chế độ **Unsigned**, cho phép trình duyệt tải ảnh trực tiếp lên Cloudinary |
+
+> Máy chủ chat chỉ lưu được tin nhắn ngắn (~1500 ký tự) nên ảnh không thể gửi dạng base64. Ảnh được tải lên Cloudinary trước, sau đó chỉ gửi URL ngắn qua khung chat. Cần tạo tài khoản Cloudinary, bật một upload preset ở chế độ Unsigned rồi điền hai biến trên (khi deploy GitHub Pages thì khai báo trong Repository secrets cùng tên).
 
 ## Scripts
 
