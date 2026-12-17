@@ -368,11 +368,116 @@
   margin-left: 40px;
 }
 
+.message-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 16px 16px;
+}
+
 .message-input {
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: 10px 16px 16px;
+}
+
+.message-attach-input {
+  display: none;
+}
+
+.message-attach-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.message-attach-button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.message-attach-button:disabled {
+  background-color: var(--disabled);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.message-attachment-preview {
+  position: relative;
+  align-self: flex-start;
+  max-width: 160px;
+}
+
+.message-attachment-image {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.message-attachment-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--text-primary);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.message-image {
+  display: block;
+  max-width: 260px;
+  max-height: 260px;
+  border-radius: var(--radius-md);
+}
+
+.emoji-picker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 320px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.emoji-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.emoji-picker-item:hover {
+  background-color: var(--accent-soft);
 }
 
 .message-input-field {
