@@ -1,11 +1,16 @@
+import { CLOUDINARY_IMAGE_URL_PREFIX } from './imageUpload';
+
 const MAX_IMAGE_DIMENSION = 1280;
 const IMAGE_QUALITY = 0.8;
 const IMAGE_MIME_TYPE = 'image/jpeg';
 
 export const IMAGE_DATA_URL_PREFIX = 'data:image/';
 
-export function isImageDataUrl(content: string): boolean {
-  return content.startsWith(IMAGE_DATA_URL_PREFIX);
+export function isImageMessageContent(content: string): boolean {
+  return (
+    content.startsWith(IMAGE_DATA_URL_PREFIX) ||
+    content.startsWith(CLOUDINARY_IMAGE_URL_PREFIX)
+  );
 }
 
 export async function compressImageToDataUrl(file: File): Promise<string> {

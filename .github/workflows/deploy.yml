@@ -31,7 +31,12 @@ jobs:
         run: npm ci
 
       - name: Create .env for build
-        run: echo "VITE_WS_URL=${{ secrets.VITE_WS_URL || 'wss://chat.longapp.io.vn/chat/chat' }}" > .env
+        run: |
+          {
+            echo "VITE_WS_URL=${{ secrets.VITE_WS_URL || 'wss://chat.longapp.io.vn/chat/chat' }}"
+            echo "VITE_CLOUDINARY_CLOUD_NAME=${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}"
+            echo "VITE_CLOUDINARY_UPLOAD_PRESET=${{ secrets.VITE_CLOUDINARY_UPLOAD_PRESET }}"
+          } > .env
 
       - name: Build
         run: npm run build

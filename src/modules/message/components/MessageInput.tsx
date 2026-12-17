@@ -6,6 +6,7 @@ import { CONNECTION_STATUS } from '../../../shared/constants/socket.constants';
 import { notify } from '../../../shared/notifications/notify';
 import { CHAT_EMOJIS } from '../constants/emoji.constants';
 import { compressImageToDataUrl } from '../utils/imageAttachment';
+import { uploadImageToCloudinary } from '../utils/imageUpload';
 
 interface MessageInputProps {
   onSendMessage: (content: string) => void;
@@ -15,20 +16,32 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
   const [value, setValue] = useState('');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const connectionStatus = useConnectionStatus();
   const isDisconnected = connectionStatus !== CONNECTION_STATUS.CONNECTED;
+  const isBusy = isProcessingImage || isUploadingImage;
   const canSend = pendingImage !== null || value.trim() !== '';
 
-  const handleSend = () => {
-    if (isDisconnected) {
+  const handleSend = async () => {
+    if (isDisconnected || isBusy) {
       return;
     }
     if (pendingImage !== null) {
-      onSendMessage(pendingImage);
-      setPendingImage(null);
+      setIsUploadingImage(true);
+      try {
+        const imageUrl = await uploadImageToCloudinary(pendingImage);
+        onSendMessage(imageUrl);
+        setPendingImage(null);
+      } catch (error: unknown) {
+        notify.error(
+          error instanceof Error ? error.message : 'Không gửi được ảnh.',
+        );
+      } finally {
+        setIsUploadingImage(false);
+      }
       return;
     }
     const content = value.trim();
@@ -42,7 +55,7 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      handleSend();
+      void handleSend();
     }
   };
 
@@ -145,7 +158,7 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
           type="button"
           className="message-attach-button"
           onClick={() => fileInputRef.current?.click()}
-          disabled={isDisconnected || isProcessingImage}
+          disabled={isDisconnected || isBusy}
           aria-label="Đính kèm ảnh"
         >
           <ImagePlus size={18} />
@@ -177,8 +190,10 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
         <button
           type="button"
           className="message-send-button"
-          onClick={handleSend}
-          disabled={isDisconnected || !canSend}
+          onClick={() => {
+            void handleSend();
+          }}
+          disabled={isDisconnected || isBusy || !canSend}
         >
           <Send size={18} />
         </button>
