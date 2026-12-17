@@ -10,6 +10,7 @@ import { useConversations } from '../../modules/conversation/hooks/useConversati
 import { createDirectConversation } from '../../modules/conversation/mappers/conversationMapper';
 import { conversationService } from '../../modules/conversation/services/conversationService';
 import { useConversationMessages } from '../../modules/message/hooks/useConversationMessages';
+import type { MessageReply } from '../../modules/message/types/message.types';
 import { useIncomingChat } from '../../modules/message/hooks/useIncomingChat';
 import { useRoomManagement } from '../../modules/room/hooks/useRoomManagement';
 import { notify } from '../../shared/notifications/notify';
@@ -149,8 +150,8 @@ const ChatPage = () => {
           void loadOlderMessages();
         }}
         onDeleteMessageForMe={deleteMessageForMe}
-        onSendMessage={(content) => {
-          void sendMessage(content);
+        onSendMessage={(content, replyTo?: MessageReply) => {
+          void sendMessage(content, replyTo);
         }}
         onOpenDetail={() => setIsDetailOpen(true)}
         onBack={() => setSelectedConversationId(null)}

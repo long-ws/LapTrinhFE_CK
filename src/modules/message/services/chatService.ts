@@ -19,9 +19,12 @@ import {
   isChatMessagePayload,
   mapPayloadToMessage,
 } from '../mappers/messageMapper';
-import { encodeMessageForServer } from '../utils/messageCodec';
+import {
+  encodeMessageForServer,
+  encodeMessageWithReply,
+} from '../utils/messageCodec';
 import type { Conversation } from '../../conversation/types/conversation.types';
-import type { ChatMessage, Message } from '../types/message.types';
+import type { ChatMessage, Message, MessageReply } from '../types/message.types';
 import type { RoomInfo } from '../../room/types/room.types';
 import type { SocketResponse } from '../../../shared/types/socket.types';
 import type { User } from '../../../shared/types/user.types';
@@ -86,6 +89,7 @@ class ChatService {
   public async sendMessage(
     conversation: Conversation,
     content: string,
+    replyTo?: MessageReply,
   ): Promise<Message> {
     await authService.ensureAuthenticated();
     if (conversation.name === undefined) {
@@ -99,11 +103,16 @@ class ChatService {
     await websocketService.sendOneWay(SOCKET_EVENTS.SEND_CHAT, {
       type: chatType,
       to: conversation.name,
-      mes: encodeMessageForServer(content),
+      mes: encodeMessageWithReply(content, replyTo),
     });
 
     const senderUsername = authService.getSession()?.username ?? '';
-    return createPendingMessage(conversation.id, senderUsername, content);
+    return createPendingMessage(
+      conversation.id,
+      senderUsername,
+      content,
+      replyTo,
+    );
   }
 
   public async sendDirectMessage(to: string, content: string): Promise<void> {

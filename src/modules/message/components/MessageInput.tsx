@@ -5,14 +5,21 @@ import { useConnectionStatus } from '../../../shared/hooks/useConnectionStatus';
 import { CONNECTION_STATUS } from '../../../shared/constants/socket.constants';
 import { notify } from '../../../shared/notifications/notify';
 import { CHAT_EMOJIS } from '../constants/emoji.constants';
+import type { MessageReply } from '../types/message.types';
 import { compressImageToDataUrl } from '../utils/imageAttachment';
 import { uploadImageToCloudinary } from '../utils/imageUpload';
 
 interface MessageInputProps {
-  onSendMessage: (content: string) => void;
+  onSendMessage: (content: string, replyTo?: MessageReply) => void;
+  replyTo: MessageReply | null;
+  onCancelReply: () => void;
 }
 
-const MessageInput = ({ onSendMessage }: MessageInputProps) => {
+const MessageInput = ({
+  onSendMessage,
+  replyTo,
+  onCancelReply,
+}: MessageInputProps) => {
   const [value, setValue] = useState('');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
@@ -33,7 +40,8 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
       setIsUploadingImage(true);
       try {
         const imageUrl = await uploadImageToCloudinary(pendingImage);
-        onSendMessage(imageUrl);
+        onSendMessage(imageUrl, replyTo ?? undefined);
+        if (replyTo !== null) onCancelReply();
         setPendingImage(null);
       } catch (error: unknown) {
         notify.error(
@@ -48,7 +56,8 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
     if (content === '') {
       return;
     }
-    onSendMessage(content);
+    onSendMessage(content, replyTo ?? undefined);
+    if (replyTo !== null) onCancelReply();
     setValue('');
   };
 
@@ -114,6 +123,23 @@ const MessageInput = ({ onSendMessage }: MessageInputProps) => {
 
   return (
     <div className="message-input-wrapper">
+      {replyTo !== null && (
+        <div className="message-reply-preview">
+          <div className="message-reply-preview-content">
+            <strong>Trả lời @{replyTo.senderId}</strong>
+            <span>{replyTo.content}</span>
+          </div>
+          <button
+            type="button"
+            className="message-reply-cancel"
+            onClick={onCancelReply}
+            aria-label="Hủy trả lời tin nhắn"
+            title="Hủy trả lời"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
       {pendingImage !== null && (
         <div className="message-attachment-preview">
           <img
